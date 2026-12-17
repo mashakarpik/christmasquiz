@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas & New Year Quiz Battle 🎄</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center;
+      background: radial-gradient(circle at top, #1b4332 0%, #081c15 100%);
+      color: #fff; padding: 20px; overflow-x: hidden; position: relative;
+    }
+    .snowflake {
+      position: fixed; top: -20px; color: #fff; user-select: none; pointer-events: none;
+      z-index: 1; opacity: 0.85; animation: fall linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(105vh); } }
+    #fx-canvas {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      pointer-events: none; z-index: 999;
+    }
+    .sound-toggle {
+      position: fixed; top: 15px; right: 15px; z-index: 100;
+      background: #1b4332; color: #ffd700; border: 2px solid #d4af37;
+      padding: 10px 16px; border-radius: 30px; font-weight: bold; font-size: 16px;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .container {
+      position: relative; z-index: 2; background: #fffdf7; color: #1b4332;
+      border: 8px solid #b91c1c; outline: 4px solid #d4af37; border-radius: 24px;
+      padding: 36px; max-width: 980px; width: 100%; box-shadow: 0 25px 60px rgba(0,0,0,0.65);
+    }
+    h1 { text-align: center; color: #b91c1c; margin-top: 0; font-size: 36px; font-family: 'Georgia', serif; }
+    .subtitle { text-align: center; margin-bottom: 14px; font-size: 21px; font-weight: bold; }
+    .setup-section { display: flex; flex-direction: column; gap: 24px; }
+    .grade-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .grade-btn {
+      flex: 1; min-width: 180px; padding: 18px; font-size: 20px; font-weight: bold;
+      border-radius: 14px; border: 3px solid #1b4332; background: #f4f1ea; color: #1b4332; cursor: pointer;
+    }
+    .grade-btn.active { background: #b91c1c; color: #fffdf7; border-color: #d4af37; }
+    .teams-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .team-input-box { display: flex; flex-direction: column; gap: 6px; font-weight: bold; font-size: 17px; }
+    input[type="text"] { padding: 12px; border-radius: 10px; border: 2px solid #cbd5e1; font-size: 18px; }
+    .main-btn {
+      background: #b91c1c; color: #fffdf7; border: 3px solid #d4af37; padding: 16px 38px;
+      font-size: 22px; font-weight: bold; border-radius: 14px; cursor: pointer; display: block; margin: 14px auto 0;
+    }
+    .main-btn:disabled { background: #9ca3af; border-color: #6b7280; cursor: not-allowed; }
+    .scoreboard {
+      display: flex; justify-content: space-around; background: #1b4332; color: #fffdf7;
+      border: 3px solid #d4af37; padding: 14px; border-radius: 14px; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;
+    }
+    .score-item { font-size: 20px; font-weight: bold; }
+    .score-item span { color: #ffd700; font-size: 24px; margin-left: 6px; }
+    .modifier-banner {
+      background: linear-gradient(90deg, #b91c1c, #d97706, #b91c1c);
+      color: #fff; text-align: center; padding: 10px; border-radius: 10px;
+      font-weight: bold; font-size: 18px; margin-bottom: 14px; border: 2px solid #ffd700;
+    }
+    .top-meta {
+      display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .q-counter { color: #b91c1c; font-weight: bold; font-size: 18px; }
+    .type-badge {
+      background: #1b4332; color: #ffd700; padding: 5px 14px; border-radius: 20px;
+      font-size: 16px; font-weight: bold; border: 2px solid #d4af37;
+    }
+    .blitz-timer {
+      background: #b91c1c; color: #fff; padding: 5px 14px; border-radius: 20px;
+      font-size: 18px; font-weight: bold;
+    }
+    .question-text { text-align: center; font-size: 28px; font-weight: bold; margin-bottom: 18px; font-family: 'Georgia', serif; line-height: 1.35; }
+    .visual-box {
+      display: flex; justify-content: center; align-items: center; margin: 0 auto 20px;
+      background: #f4f1ea; border: 3px solid #d4af37; border-radius: 16px; padding: 16px; max-width: 240px;
+    }
+    .visual-box svg { width: 150px; height: 150px; transition: filter 0.6s ease; }
+    .silhouette svg { filter: brightness(0); }
+    .hint-area { text-align: center; margin-bottom: 18px; }
+    .hint-btn {
+      background: #fff8dc; color: #92400e; border: 2px solid #d4af37; padding: 10px 20px;
+      border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer;
+    }
+    .hint-text {
+      margin-top: 10px; background: #fef3c7; border: 2px dashed #d97706; color: #78350f;
+      padding: 12px 18px; border-radius: 12px; font-size: 19px; font-style: italic;
+    }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+    @media (max-width: 650px) { .options-grid { grid-template-columns: 1fr; } }
+    .option-card { background: #f4f1ea; border: 3px solid #d6cbb5; padding: 16px; border-radius: 12px; font-size: 21px; }
+    .option-card strong { color: #b91c1c; }
+    .option-card.correct-highlight { background: #1b4332; color: #fffdf7; border-color: #d4af37; font-weight: bold; }
+    .option-card.correct-highlight strong { color: #ffd700; }
+    .explanation-box {
+      background: #ecfdf5; border: 3px solid #1b4332; border-left: 10px solid #b91c1c;
+      color: #064e3b; padding: 16px 20px; border-radius: 12px; font-size: 20px;
+      margin-bottom: 22px; line-height: 1.45;
+    }
+    .teams-answering { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .team-panel { background: #f9f6ee; border: 3px solid #d4af37; border-radius: 14px; padding: 16px; text-align: center; }
+    .team-panel h3 { margin: 0 0 12px 0; color: #b91c1c; font-size: 21px; }
+    .choice-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .choice-btn {
+      min-width: 48px; height: 48px; padding: 0 12px; border-radius: 10px; border: 2px solid #1b4332;
+      background: #fff; color: #1b4332; font-weight: bold; font-size: 20px; cursor: pointer;
+    }
+    .choice-btn:hover { background: #1b4332; color: #fff; }
+    .locked-status { color: #1b4332; font-weight: bold; font-size: 19px; padding: 8px 0; }
+    .change-link { background: none; border: none; color: #b91c1c; text-decoration: underline; cursor: pointer; font-size: 16px; }
+    .result-badge { padding: 8px; border-radius: 8px; font-weight: bold; font-size: 18px; margin-top: 10px; color: #fff; }
+    .badge-win { background: #1b4332; }
+    .badge-lose { background: #b91c1c; }
+    /* Mystery Box Modal */
+    .mystery-card { text-align: center; padding: 20px; }
+    .gift-emoji { font-size: 95px; cursor: pointer; display: inline-block; transition: transform 0.2s; animation: bounce 1.5s infinite; }
+    .gift-emoji:hover { transform: scale(1.15); }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    .mystery-result { font-size: 24px; font-weight: bold; color: #b91c1c; background: #fef3c7; border: 3px solid #d4af37; padding: 18px; border-radius: 14px; margin: 18px 0; }
+    .winner-card { background: #fef3c7; border: 3px solid #d4af37; border-radius: 14px; padding: 10px; margin-bottom: 10px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<canvas id="fx-canvas"></canvas>
+<button type="button" class="sound-toggle" id="sound-btn" onclick="toggleSound()">🔊 Sound: ON</button>
+
+<div class="container">
+  <!-- ЭКРАН 1: НАСТРОЙКИ -->
+  <div id="setup-screen" class="setup-section">
+    <h1>🎄 Christmas & New Year Quiz 🎅</h1>
+    <div>
+      <div class="subtitle">1. Choose Difficulty Level:</div>
+      <div class="grade-buttons">
+        <button type="button" class="grade-btn active" onclick="selectLevel('1', this)">Level 1 (Easy)</button>
+        <button type="button" class="grade-btn" onclick="selectLevel('2', this)">Level 2 (Medium)</button>
+        <button type="button" class="grade-btn" onclick="selectLevel('3', this)">Level 3 (Hard)</button>
+      </div>
+    </div>
+    <div>
+      <div class="subtitle">2. Team Names (leave empty to skip):</div>
+      <div class="teams-setup">
+        <div class="team-input-box"><label>Team 1</label><input type="text" id="team-0" value="Snowflakes ❄️"></div>
+        <div class="team-input-box"><label>Team 2</label><input type="text" id="team-1" value="Elves 🧝"></div>
+        <div class="team-input-box"><label>Team 3</label><input type="text" id="team-2" value="Reindeers 🦌"></div>
+        <div class="team-input-box"><label>Team 4 (optional)</label><input type="text" id="team-3" placeholder="e.g. Santas 🎅"></div>
+      </div>
+    </div>
+    <button type="button" class="main-btn" onclick="startGame()">Start Holiday Battle 🎁</button>
+  </div>
+
+  <!-- ЭКРАН 2: ИГРА -->
+  <div id="game-screen" class="hidden">
+    <div class="scoreboard" id="scoreboard"></div>
+    <div class="modifier-banner hidden" id="modifier-banner"></div>
+
+    <div class="top-meta">
+      <div class="q-counter" id="q-counter"></div>
+      <div class="type-badge" id="type-badge"></div>
+      <div class="blitz-timer hidden" id="blitz-timer">⏱ 15s</div>
+    </div>
+
+    <div class="question-text" id="question-text"></div>
+    <div class="visual-box hidden" id="visual-box"></div>
+
+    <div class="hint-area">
+      <button type="button" class="hint-btn" id="hint-btn" onclick="showHint()">💡 Show Hint (English)</button>
+      <div class="hint-text hidden" id="hint-text"></div>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+    <div class="explanation-box hidden" id="explanation-box"></div>
+
+    <div class="teams-answering" id="teams-answering"></div>
+    <button type="button" class="main-btn" id="reveal-btn" onclick="revealAnswers()" disabled>Check All Answers 🔔</button>
+    <button type="button" class="main-btn hidden" id="next-btn" onclick="handleNextStep()">Next Question ➔</button>
+  </div>
+
+  <!-- ЭКРАН MYSTERY BOX -->
+  <div id="mystery-screen" class="hidden mystery-card">
+    <h1>🎁 Mystery Gift Box! 🎁</h1>
+    <p style="font-size:21px;" id="mystery-team-prompt"></p>
+    <div class="gift-emoji" id="gift-box-btn" onclick="openMysteryBox()">🎁</div>
+    <div class="mystery-result hidden" id="mystery-result"></div>
+    <button type="button" class="main-btn hidden" id="mystery-continue-btn" onclick="continueAfterMystery()">Continue Quiz ➔</button>
+  </div>
+
+  <!-- ЭКРАН 3: ФИНАЛЬНЫЙ РЕЙТИНГ -->
+  <div id="end-screen" class="hidden" style="text-align:center;">
+    <h1>🏆 Final Leaderboard 🏆</h1>
+    <div id="final-ranking" style="font-size:25px; margin:25px 0; line-height:1.9;"></div>
+    <button type="button" class="main-btn" onclick="location.reload()">Play Again 🔄</button>
+  </div>
+</div>
+
+<script>
+  // Падающий снег
+  const snowChars = ['❄', '❅', '❆'];
+  for (let i = 0; i < 32; i++) {
+    const f = document.createElement('div');
+    f.className = 'snowflake';
+    f.textContent = snowChars[i % 3];
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.animationDuration = (Math.random() * 5 + 5) + 's';
+    f.style.animationDelay = (Math.random() * 5) + 's';
+    f.style.fontSize = (Math.random() * 16 + 14) + 'px';
+    document.body.appendChild(f);
+  }
+
+  // Звуковой движок (Web Audio API — офлайн)
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById("sound-btn").textContent = soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+  }
+
+  function playTone(freq, type, duration, delay = 0, vol = 0.15) {
+    if (!soundEnabled) return;
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  }
+
+  function sfxClick() { playTone(520, 'sine', 0.12); }
+  function sfxHint() { playTone(880, 'triangle', 0.25); playTone(1174, 'triangle', 0.35, 0.1); }
+  function sfxTick() { playTone(700, 'sine', 0.06, 0, 0.08); }
+  function sfxCorrect() {
+    [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.35, i * 0.09, 0.18));
+  }
+  function sfxWrong() {
+    playTone(220, 'sawtooth', 0.25, 0, 0.12);
+    playTone(185, 'sawtooth', 0.35, 0.15, 0.12);
+  }
+  function sfxMystery() {
+    [440, 554, 659, 880, 1108].forEach((f, i) => playTone(f, 'sine', 0.3, i * 0.08, 0.18));
+  }
+  function sfxFanfare() {
+    const notes = [523.25, 523.25, 523.25, 659.25, 783.99, 659.25, 783.99, 1046.50];
+    const times = [0, 0.15, 0.3, 0.45, 0.65, 0.9, 1.05, 1.25];
+    notes.forEach((f, i) => playTone(f, 'triangle', 0.45, times[i], 0.22));
+  }
+
+  // Салют и искры на Canvas
+  const canvas = document.getElementById('fx-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function spawnSparks(x, y, count = 45) {
+    const colors = ['#ffd700', '#ff3b30', '#34c759', '#ffffff', '#ff9500'];
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 6 + 2;
+      particles.push({
+        x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 2,
+        alpha: 1, color: colors[Math.floor(Math.random() * colors.length)], size: Math.random() * 5 + 3
+      });
+    }
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, idx) => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.alpha -= 0.016;
+      if (p.alpha <= 0) particles.splice(idx, 1);
+      else {
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  function launchFireworksShow() {
+    let count = 0;
+    const interval = setInterval(() => {
+      spawnSparks(Math.random() * canvas.width * 0.8 + canvas.width * 0.1, Math.random() * canvas.height * 0.5 + 80, 65);
+      playTone(140, 'sawtooth', 0.25, 0, 0.1);
+      count++;
+      if (count >= 10) clearInterval(interval);
+    }, 550);
+  }
+
+  // Векторные иллюстрации (SVG)
+  const svgs = {
+    stocking: `<svg viewBox="0 0 120 120"><path d="M40 15 H75 V65 C75 85 95 85 95 100 C95 112 75 115 55 110 C38 105 35 90 40 70 Z" fill="#b91c1c" stroke="#1b4332" stroke-width="3"/><rect x="36" y="10" width="43" height="16" rx="6" fill="#fff" stroke="#d4af37" stroke-width="3"/><circle cx="55" cy="45" r="4" fill="#ffd700"/><circle cx="62" cy="60" r="4" fill="#ffd700"/></svg>`,
+    candycane: `<svg viewBox="0 0 120 120"><path d="M75 45 C75 20 40 20 40 45 L40 105" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M75 45 C75 20 40 20 40 45 L40 105" fill="none" stroke="#b91c1c" stroke-width="16" stroke-dasharray="12 12" stroke-linecap="round"/></svg>`,
+    gingerbread: `<svg viewBox="0 0 120 120"><circle cx="60" cy="30" r="16" fill="#b45309"/><path d="M30 52 H90 M60 46 V82 M60 82 L42 108 M60 82 L78 108" stroke="#b45309" stroke-width="15" stroke-linecap="round"/><circle cx="54" cy="27" r="2.5" fill="#fff"/><circle cx="66" cy="27" r="2.5" fill="#fff"/><circle cx="60" cy="58" r="3" fill="#b91c1c"/><circle cx="60" cy="70" r="3" fill="#1b4332"/></svg>`,
+    wreath: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="38" fill="none" stroke="#1b4332" stroke-width="18"/><circle cx="60" cy="60" r="38" fill="none" stroke="#2d6a4f" stroke-width="10" stroke-dasharray="10 8"/><circle cx="60" cy="22" r="6" fill="#b91c1c"/><circle cx="95" cy="60" r="5" fill="#b91c1c"/><circle cx="25" cy="60" r="5" fill="#b91c1c"/><path d="M50 96 L60 86 L70 96 L65 110 L60 100 L55 110 Z" fill="#b91c1c"/></svg>`,
+    ornament: `<svg viewBox="0 0 120 120"><rect x="52" y="14" width="16" height="10" rx="2" fill="#d4af37"/><circle cx="60" cy="10" r="5" fill="none" stroke="#d4af37" stroke-width="3"/><circle cx="60" cy="66" r="42" fill="#b91c1c" stroke="#d4af37" stroke-width="3"/><path d="M22 56 Q60 76 98 56 M22 76 Q60 96 98 76" fill="none" stroke="#ffd700" stroke-width="4"/></svg>`,
+    sleigh: `<svg viewBox="0 0 120 120"><path d="M20 85 H95 C105 85 110 75 105 68" fill="none" stroke="#d4af37" stroke-width="5" stroke-linecap="round"/><path d="M35 85 V72 M80 85 V72" stroke="#d4af37" stroke-width="4"/><path d="M25 45 C25 72 40 72 88 72 L95 50 H65 C55 50 50 60 40 60 L32 45 Z" fill="#b91c1c" stroke="#1b4332" stroke-width="2"/></svg>`,
+    mistletoe: `<svg viewBox="0 0 120 120"><path d="M60 20 L40 65 Q25 55 35 40 Q50 30 60 20 Z" fill="#2d6a4f"/><path d="M60 20 L80 65 Q95 55 85 40 Q70 30 60 20 Z" fill="#1b4332"/><circle cx="54" cy="70" r="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="66" cy="70" r="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="60" cy="80" r="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/></svg>`,
+    holly: `<svg viewBox="0 0 120 120"><path d="M60 60 C40 30 15 40 20 65 C35 65 45 75 60 60 Z" fill="#1b4332"/><path d="M60 60 C80 30 105 40 100 65 C85 65 75 75 60 60 Z" fill="#2d6a4f"/><circle cx="60" cy="62" r="7" fill="#b91c1c"/><circle cx="52" cy="72" r="7" fill="#dc2626"/><circle cx="68" cy="72" r="7" fill="#991b1b"/></svg>`,
+    snowman: `<svg viewBox="0 0 120 120"><circle cx="60" cy="85" r="24" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="60" cy="52" r="17" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="60" cy="28" r="12" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><polygon points="60,28 76,31 60,34" fill="#f97316"/><rect x="48" y="10" width="24" height="8" fill="#1b4332"/><rect x="42" y="16" width="36" height="3" fill="#b91c1c"/></svg>`
+  };
+
+  // База вопросов (по 10 на каждый уровень, включая Blitz, Shadow и Movie by Emoji)
+  const quizData = {
+    "1": [
+      { type: "classic", q: "What color is Santa Claus's suit?", options: ["Blue and white", "Red and white", "Green and yellow", "Black and red"], ans: 1, hint: "Think of the color of strawberries and snow.", explanation: "Костюм Санта-Клауса традиционно красно-белый (red and white)." },
+      { type: "shadow", img: "stocking", q: "Guess the item by its shadow! What do children hang for presents?", options: ["Christmas mitten", "Christmas stocking", "Winter boot", "Santa's hat"], ans: 1, hint: "It is a large sock hung near the fireplace.", explanation: "Stocking — рождественский чулок или носок, куда Санта кладёт подарки." },
+      { type: "tf", q: "True or False: Reindeer can fly in Christmas stories.", options: ["True", "False"], ans: 0, hint: "Think about Rudolph and Santa's sleigh in the sky.", explanation: "Верно (True)! В рождественских сказках северные олени Санты умеют летать." },
+      { type: "classic", q: "What do people usually put on the very top of a Christmas tree?", options: ["A carrot", "A star or an angel", "A shoe", "A snowball"], ans: 1, hint: "It shines bright in the night sky.", explanation: "На верхушку ёлки обычно ставят звезду (a star) или фигурку ангела (an angel)." },
+      { type: "shadow", img: "candycane", q: "Guess the sweet treat by its shadow!", options: ["Lollipop", "Candy cane", "Chocolate bar", "Ice cream"], ans: 1, hint: "It is shaped like a walking stick with red and white stripes.", explanation: "Candy cane — рождественская карамельная трость с красно-белыми полосками." },
+      { type: "classic", q: "Which month does Christmas Day take place in?", options: ["November", "December", "January", "February"], ans: 1, hint: "It is the very last month of the year.", explanation: "В англоязычных странах Рождество празднуют 25 декабря (December)." },
+      { type: "tf", q: "True or False: Santa Claus lives at the South Pole with penguins.", options: ["True", "False"], ans: 1, hint: "Santa lives in the far north, not the south!", explanation: "Ложь (False)! По легенде Санта живёт на Северном полюсе (North Pole), а пингвины живут на Южном." },
+      { type: "emoji", q: "Guess the Christmas movie by emojis: 🏠👦😱🎄", options: ["Elf", "The Grinch", "Home Alone", "Frozen"], ans: 2, hint: "A boy is left behind by his family during Christmas vacation and defends his house from burglars.", explanation: "Home Alone («Один дома») — культовая комедия про мальчика Кевина, которого семья случайно забыла дома на Рождество." },
+      { type: "shadow", img: "snowman", q: "Guess the winter figure by its shadow!", options: ["Gingerbread man", "Snowman", "Nutcracker", "Penguin"], ans: 1, hint: "Children roll three big balls of snow to make it.", explanation: "Snowman — снеговик, которого лепят из снега зимой." },
+      { type: "classic", q: "How does Santa Claus enter houses to leave presents?", options: ["Through the window", "Down the chimney", "Through the garage", "He knocks on the door"], ans: 1, hint: "It goes from the roof down to the fireplace.", explanation: "Санта спускается в дом через дымоход камина (down the chimney)." }
+    ],
+    "2": [
+      { type: "classic", q: "Which country started the tradition of decorating a Christmas tree?", options: ["The USA", "Germany", "Great Britain", "Norway"], ans: 1, hint: "This European country is famous for its Christmas markets (Weihnachtsmarkt).", explanation: "Традиция наряжать рождественскую ёлку зародилась в Германии (Germany) в XVI веке." },
+      { type: "shadow", img: "gingerbread", q: "Guess this traditional Christmas cookie by its shadow!", options: ["Gingerbread man", "Sugar star", "Cinnamon roll", "Shortbread"], ans: 0, hint: "A baked cookie shaped like a little person with spices.", explanation: "Gingerbread man — имбирный пряничный человечек, популярное рождественское угощение." },
+      { type: "tf", q: "True or False: 'Boxing Day' (December 26) is a day for boxing sports matches.", options: ["True", "False"], ans: 1, hint: "The name comes from gift boxes, not fighting.", explanation: "Ложь (False)! Boxing Day («День подарков») назван так в честь коробок с подарками, которые дарили бедным и слугам." },
+      { type: "classic", q: "What is the name of the famous ballet often performed at Christmas?", options: ["Swan Lake", "The Nutcracker", "Sleeping Beauty", "Cinderella"], ans: 1, hint: "Composed by Tchaikovsky, it features a wooden toy soldier.", explanation: "The Nutcracker («Щелкунчик») — знаменитый рождественский балет П. И. Чайковского." },
+      { type: "shadow", img: "wreath", q: "Guess this door decoration by its shadow!", options: ["Garland", "Christmas wreath", "Tinsel", "Mistletoe"], ans: 1, hint: "A circular ring of evergreen branches hung on the front door.", explanation: "Christmas wreath — рождественский венок из еловых веток, который вешают на входную дверь." },
+      { type: "classic", q: "In Charles Dickens' 'A Christmas Carol', what is Scrooge's first name?", options: ["Oliver", "Ebenezer", "Arthur", "Charles"], ans: 1, hint: "It starts with the letter E and sounds very old-fashioned.", explanation: "Главного героя «Рождественской песни» Диккенса зовут Эбенезер Скрудж (Ebenezer Scrooge)." },
+      { type: "tf", q: "True or False: Rudolph the Red-Nosed Reindeer was created for a department store ad in 1939.", options: ["True", "False"], ans: 0, hint: "A copywriter named Robert May wrote the story for Montgomery Ward.", explanation: "Правда (True)! Оленёнка Рудольфа придумали в 1939 году для рекламной книжки универмага в Чикаго." },
+      { type: "emoji", q: "Guess the Christmas movie by emojis: 🚂🎫❄️🔔🎅", options: ["The Polar Express", "A Christmas Carol", "Klaus", "Arthur Christmas"], ans: 0, hint: "A magical train takes children to the North Pole on Christmas Eve.", explanation: "The Polar Express («Полярный экспресс») — мультфильм о волшебном поезде, который везёт детей на Северный полюс в канун Рождества." },
+      { type: "shadow", img: "ornament", q: "Guess this tree decoration by its shadow!", options: ["Bauble / Ornament", "Pinecone", "Candle", "Snowflake"], ans: 0, hint: "A round glass ball hung on tree branches.", explanation: "Bauble или ornament — ёлочный шар / ёлочное украшение." },
+      { type: "classic", q: "What plant do people hang above doorways to kiss underneath at Christmas?", options: ["Holly", "Mistletoe", "Ivy", "Rosemary"], ans: 1, hint: "It has small white berries and grows on trees.", explanation: "Mistletoe (омела) — растение с белыми ягодами, под которым по традиции целуются на Рождество." }
+    ],
+    "3": [
+      { type: "classic", q: "Which famous Christmas song was originally written for Thanksgiving?", options: ["Silent Night", "Jingle Bells", "White Christmas", "Let It Snow"], ans: 1, hint: "It mentions riding in a 'one-horse open sleigh' and doesn't mention Christmas at all.", explanation: "Песня Jingle Bells была написана Джеймсом Лордом Пьерпонтом в 1857 году ко Дню благодарения (Thanksgiving)." },
+      { type: "shadow", img: "mistletoe", q: "Identify this botanical Christmas symbol by its shadow!", options: ["Holly", "Mistletoe", "Poinsettia", "Fir branch"], ans: 1, hint: "Smooth oval leaves with white berries.", explanation: "Mistletoe — омела белая, древний символ мира и любви в британских рождественских традициях." },
+      { type: "tf", q: "True or False: The abbreviation 'Xmas' comes from the Greek letter 'Chi', the first letter of Christ.", options: ["True", "False"], ans: 0, hint: "In Greek, Χριστός (Christos) begins with the letter Χ.", explanation: "Правда (True)! Буква X в слове Xmas — это греческая буква «Хи» (Χ), с которой начинается имя Христос." },
+      { type: "classic", q: "What is the title of the traditional Scottish poem sung at midnight on New Year's Eve?", options: ["Auld Lang Syne", "Loch Lomond", "The Last Rose", "Highland Laddie"], ans: 0, hint: "Written by Robert Burns, it literally means 'old long since' or 'days gone by'.", explanation: "Auld Lang Syne («Старое доброе время») — песня на стихи Роберта Бёрнса, которую поют в полночь на Новый год." },
+      { type: "shadow", img: "sleigh", q: "Identify this winter transport by its shadow!", options: ["Carriage", "Sleigh", "Toboggan", "Wagon"], ans: 1, hint: "A vehicle on runners pulled by horses or reindeer.", explanation: "Sleigh — большие открытые сани, запряжённые оленями или лошадьми." },
+      { type: "classic", q: "Which Roman festival in December influenced many modern Christmas traditions?", options: ["Lupercalia", "Saturnalia", "Bacchanalia", "Floralia"], ans: 1, hint: "Named after Saturn, the Roman god of agriculture, it involved feasting and gift-giving.", explanation: "Saturnalia (Сатурналии) — древнеримский декабрьский праздник с пирами, украшением домов зеленью и обменом подарками." },
+      { type: "tf", q: "True or False: In England, eating mince pies on Christmas Day was once banned by Oliver Cromwell.", options: ["True", "False"], ans: 0, hint: "In the 1640s, the Puritans banned lavish Christmas celebrations.", explanation: "Правда (True)! В XVII веке пуритане во главе с Оливером Кромвелем запрещали пышные рождественские пиры и сладкие пироги." },
+      { type: "emoji", q: "Guess the classic movie by emojis: 👼🔔🌉❄️❤️", options: ["Love Actually", "It's a Wonderful Life", "Miracle on 34th Street", "The Holiday"], ans: 1, hint: "A guardian angel shows a frustrated businessman what life would have been like if he had never existed.", explanation: "It's a Wonderful Life («Эта замечательная жизнь», 1946) — главный классический рождественский фильм в США, где ангел спасает героя в сочельник." },
+      { type: "shadow", img: "holly", q: "Identify this prickly evergreen plant by its shadow!", options: ["Mistletoe", "Holly", "Ivy", "Cedar"], ans: 1, hint: "It has sharp, spiky leaves and bright red berries.", explanation: "Holly — остролист (падуб), вечнозелёное растение с колючими листьями и красными ягодами." },
+      { type: "classic", q: "What does the English idiom 'to turn over a new leaf' mean around New Year?", options: ["To read a new book", "To start fresh and improve one's behavior", "To clean the garden", "To change jobs"], ans: 1, hint: "It refers to turning to a blank page in a book to start anew.", explanation: "Идиома «to turn over a new leaf» означает «начать жизнь с чистого листа», измениться к лучшему." }
+    ]
+  };
+
+  let selectedLevel = "1";
+  let teams = [];
+  let currentQIndex = 0;
+  let currentSelections = {};
+  let activeModifier = null; // 'happy_hour' | 'grinch' | null
+  let blitzInterval = null;
+  const letters = ["A", "B", "C", "D"];
+
+  function selectLevel(lvl, btn) {
+    sfxClick();
+    selectedLevel = lvl;
+    document.querySelectorAll(".grade-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function startGame() {
+    sfxClick();
+    teams = [];
+    for (let i = 0; i < 4; i++) {
+      const name = document.getElementById("team-" + i).value.trim();
+      if (name) teams.push({ name: name, score: 0 });
+    }
+    if (teams.length < 2) { alert("Please enter at least 2 teams!"); return; }
+    document.getElementById("setup-screen").classList.add("hidden");
+    document.getElementById("game-screen").classList.remove("hidden");
+    loadQuestion();
+  }
+
+  function updateScoreboard() {
+    document.getElementById("scoreboard").innerHTML = teams.map(t => `<div class="score-item">${t.name}: <span>${t.score}</span></div>`).join("");
+  }
+
+  function clearBlitzTimer() {
+    if (blitzInterval) { clearInterval(blitzInterval); blitzInterval = null; }
+    document.getElementById("blitz-timer").classList.add("hidden");
+  }
+
+  function startBlitzTimer() {
+    let timeLeft = 15;
+    const timerEl = document.getElementById("blitz-timer");
+    timerEl.textContent = `⏱ ${timeLeft}s`;
+    timerEl.classList.remove("hidden");
+    blitzInterval = setInterval(() => {
+      timeLeft--;
+      timerEl.textContent = `⏱ ${timeLeft}s`;
+      if (timeLeft > 0 && timeLeft <= 5) sfxTick();
+      if (timeLeft <= 0) {
+        clearInterval(blitzInterval);
+        timerEl.textContent = "⏰ TIME'S UP!";
+        sfxWrong();
+      }
+    }, 1000);
+  }
+
+  function showHint() {
+    sfxHint();
+    const qObj = quizData[selectedLevel][currentQIndex];
+    const hintTextEl = document.getElementById("hint-text");
+    hintTextEl.textContent = "💡 Hint: " + qObj.hint;
+    hintTextEl.classList.remove("hidden");
+    document.getElementById("hint-btn").classList.add("hidden");
+  }
+
+  function loadQuestion() {
+    clearBlitzTimer();
+    updateScoreboard();
+    currentSelections = {};
+
+    const modBanner = document.getElementById("modifier-banner");
+    if (activeModifier === "happy_hour") {
+      modBanner.textContent = "🌟 HAPPY HOUR ACTIVE: +20 points for a correct answer!";
+      modBanner.classList.remove("hidden");
+    } else if (activeModifier === "grinch") {
+      modBanner.textContent = "👹 GRINCH'S CURSE ACTIVE: -5 points for a wrong answer!";
+      modBanner.classList.remove("hidden");
+    } else {
+      modBanner.classList.add("hidden");
+    }
+
+    document.getElementById("reveal-btn").classList.remove("hidden");
+    document.getElementById("reveal-btn").disabled = true;
+    document.getElementById("next-btn").classList.add("hidden");
+    document.getElementById("explanation-box").classList.add("hidden");
+    document.getElementById("hint-text").classList.add("hidden");
+    document.getElementById("hint-btn").classList.remove("hidden");
+
+    const questions = quizData[selectedLevel];
+    const qObj = questions[currentQIndex];
+    document.getElementById("q-counter").textContent = `LEVEL ${selectedLevel} • QUESTION ${currentQIndex + 1} OF ${questions.length}`;
+    document.getElementById("question-text").textContent = qObj.q;
+
+    const typeBadge = document.getElementById("type-badge");
+    if (qObj.type === "tf") {
+      typeBadge.textContent = "⚡ TRUE / FALSE BLITZ";
+      startBlitzTimer();
+    } else if (qObj.type === "shadow") {
+      typeBadge.textContent = "👤 SHADOW GUESS";
+    } else if (qObj.type === "emoji") {
+      typeBadge.textContent = "🎬 GUESS THE MOVIE BY EMOJI";
+    } else {
+      typeBadge.textContent = "🎄 CLASSIC QUIZ";
+    }
+
+    const visualBox = document.getElementById("visual-box");
+    visualBox.classList.remove("silhouette");
+    if (qObj.img && svgs[qObj.img]) {
+      visualBox.innerHTML = svgs[qObj.img];
+      visualBox.classList.remove("hidden");
+      if (qObj.type === "shadow") visualBox.classList.add("silhouette");
+    } else {
+      visualBox.classList.add("hidden");
+      visualBox.innerHTML = "";
+    }
+
+    document.getElementById("options-grid").innerHTML = qObj.options.map((opt, idx) =>
+      `<div class="option-card" id="opt-${idx}"><strong>${letters[idx]}.</strong> ${opt}</div>`
+    ).join("");
+
+    renderTeamPanels();
+  }
+
+  function renderTeamPanels() {
+    const qObj = quizData[selectedLevel][currentQIndex];
+    const availableLetters = letters.slice(0, qObj.options.length);
+
+    document.getElementById("teams-answering").innerHTML = teams.map((team, tIdx) => {
+      if (currentSelections[tIdx] !== undefined) {
+        return `<div class="team-panel" id="panel-${tIdx}">
+          <h3>${team.name}</h3>
+          <div class="locked-status">Answer Locked ✔</div>
+          <button type="button" class="change-link" onclick="resetChoice(${tIdx})">Change</button>
+        </div>`;
+      }
+      const btns = availableLetters.map((l, optIdx) =>
+        `<button type="button" class="choice-btn" onclick="selectOption(${tIdx}, ${optIdx})">${l}</button>`
+      ).join("");
+      return `<div class="team-panel" id="panel-${tIdx}"><h3>${team.name}</h3><div class="choice-btns">${btns}</div></div>`;
+    }).join("");
+  }
+
+  function selectOption(teamIdx, optionIdx) {
+    sfxClick();
+    currentSelections[teamIdx] = optionIdx;
+    renderTeamPanels();
+    if (Object.keys(currentSelections).length === teams.length) document.getElementById("reveal-btn").disabled = false;
+  }
+
+  function resetChoice(teamIdx) {
+    sfxClick();
+    delete currentSelections[teamIdx];
+    document.getElementById("reveal-btn").disabled = true;
+    renderTeamPanels();
+  }
+
+  function revealAnswers() {
+    clearBlitzTimer();
+    const qObj = quizData[selectedLevel][currentQIndex];
+    document.getElementById("opt-" + qObj.ans).classList.add("correct-highlight");
+
+    // Проявляем силуэт в цвете
+    document.getElementById("visual-box").classList.remove("silhouette");
+
+    const expBox = document.getElementById("explanation-box");
+    expBox.innerHTML = `<strong>📖 Пояснение:</strong> ${qObj.explanation}`;
+    expBox.classList.remove("hidden");
+
+    const winPoints = activeModifier === "happy_hour" ? 20 : 10;
+    const losePoints = activeModifier === "grinch" ? -5 : 0;
+    let anyCorrect = false;
+
+    document.getElementById("teams-answering").innerHTML = teams.map((team, tIdx) => {
+      const chosen = currentSelections[tIdx];
+      const ok = chosen === qObj.ans;
+      if (ok) { team.score += winPoints; anyCorrect = true; }
+      else { team.score = Math.max(0, team.score + losePoints); }
+
+      const badgeText = ok ? `+${winPoints} pts! 🎉` : (losePoints < 0 ? `${losePoints} pts 👹` : `Wrong ❌`);
+      return `<div class="team-panel" id="panel-${tIdx}">
+        <h3>${team.name}</h3>
+        <div>Chose: <strong>${letters[chosen]}</strong> (${qObj.options[chosen]})</div>
+        <div class="result-badge ${ok ? 'badge-win' : 'badge-lose'}">${badgeText}</div>
+      </div>`;
+    }).join("");
+
+    if (anyCorrect) {
+      sfxCorrect();
+      teams.forEach((team, tIdx) => {
+        if (currentSelections[tIdx] === qObj.ans) {
+          const rect = document.getElementById("panel-" + tIdx).getBoundingClientRect();
+          spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 40);
+        }
+      });
+    } else {
+      sfxWrong();
+    }
+
+    activeModifier = null;
+    updateScoreboard();
+    document.getElementById("reveal-btn").classList.add("hidden");
+    const nextBtn = document.getElementById("next-btn");
+    nextBtn.textContent = (currentQIndex === 4 || currentQIndex === 8) ? "Open Mystery Gift 🎁" : "Next Question ➔";
+    nextBtn.classList.remove("hidden");
+  }
+
+  function handleNextStep() {
+    sfxClick();
+    // После 5-го (индекс 4) и 9-го (индекс 8) вопросов открываем Mystery Box
+    if (currentQIndex === 4 || currentQIndex === 8) {
+      showMysteryScreen();
+    } else {
+      nextQuestion();
+    }
+  }
+
+  function showMysteryScreen() {
+    document.getElementById("game-screen").classList.add("hidden");
+    document.getElementById("mystery-screen").classList.remove("hidden");
+    document.getElementById("gift-box-btn").classList.remove("hidden");
+    document.getElementById("mystery-result").classList.add("hidden");
+    document.getElementById("mystery-continue-btn").classList.add("hidden");
+
+    const lowestTeam = [...teams].sort((a, b) => a.score - b.score)[0];
+    document.getElementById("mystery-team-prompt").innerHTML =
+      `<strong>${lowestTeam.name}</strong> gets to open the Mystery Gift Box! Click the gift below:`;
+  }
+
+  function openMysteryBox() {
+    sfxMystery();
+    const rect = document.getElementById("gift-box-btn").getBoundingClientRect();
+    spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 70);
+
+    document.getElementById("gift-box-btn").classList.add("hidden");
+    const resEl = document.getElementById("mystery-result");
+    resEl.classList.remove("hidden");
+    document.getElementById("mystery-continue-btn").classList.remove("hidden");
+
+    const events = ["happy_hour", "grinch", "swap"];
+    const chosenEvent = events[Math.floor(Math.random() * events.length)];
+
+    if (chosenEvent === "happy_hour") {
+      activeModifier = "happy_hour";
+      resEl.innerHTML = "🌟 HAPPY HOUR! 🌟<br>In the next round, every correct answer gives <strong>+20 points</strong>!";
+    } else if (chosenEvent === "grinch") {
+      activeModifier = "grinch";
+      resEl.innerHTML = "👹 GRINCH'S GIFT! 👹<br>Watch out! In the next round, a wrong answer costs <strong>-5 points</strong>!";
+    } else {
+      const idx1 = Math.floor(Math.random() * teams.length);
+      let idx2 = Math.floor(Math.random() * teams.length);
+      while (idx2 === idx1) idx2 = Math.floor(Math.random() * teams.length);
+      const temp = teams[idx1].score;
+      teams[idx1].score = teams[idx2].score;
+      teams[idx2].score = temp;
+      resEl.innerHTML = `🔄 MAGIC SWAP! 🔄<br><strong>${teams[idx1].name}</strong> and <strong>${teams[idx2].name}</strong> swapped their scores!`;
+    }
+  }
+
+  function continueAfterMystery() {
+    sfxClick();
+    document.getElementById("mystery-screen").classList.add("hidden");
+    document.getElementById("game-screen").classList.remove("hidden");
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    currentQIndex++;
+    if (currentQIndex < quizData[selectedLevel].length) loadQuestion();
+    else showLeaderboard();
+  }
+
+  function showLeaderboard() {
+    document.getElementById("game-screen").classList.add("hidden");
+    document.getElementById("end-screen").classList.remove("hidden");
+    sfxFanfare();
+    launchFireworksShow();
+
+    const sorted = [...teams].sort((a, b) => b.score - a.score);
+    const medals = ["🥇", "🥈", "🥉", "🎄"];
+    document.getElementById("final-ranking").innerHTML = sorted.map((t, i) =>
+      `<div class="${i === 0 ? 'winner-card' : ''}">${medals[i] || "🎄"} <strong>${t.name}</strong> — ${t.score} points</div>`
+    ).join("");
+  }
+</script>
+</body>
+</html>
